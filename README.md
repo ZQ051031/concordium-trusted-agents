@@ -95,8 +95,31 @@ If both payments finalized and the audit append failed, run `npm run demo -- anc
 
 ## Testnet verification
 
-- The [official CIS-8004 registry at 12802.0](https://ccdexplorer.io/testnet/contract/12802/0) is live. The CLI resolved an [existing registration transaction](https://ccdexplorer.io/testnet/transaction/6104b7b5bdbecd46771e963ffd0effeff4dc16e16c2cb03b627413a4cbff1d14) and verified its active badge, anchored card and testnet identity credential. This registration belongs to a separate agent.
-- Evidence Ledger's badge, audit deployment, settlements, and audit append are pending the owner's signed run. After running it, record the real audit contract address and the CCDExplorer links for registration, card pinning, module deployment, contract initialization, both x402 transfers, and the audit append. If the module is already deployed, use the existing module reference and the new initialization transaction.
-- In CCDExplorer, confirm every transaction succeeded. Check that both transfers show the sponsor, the purchase goes to the reviewer for 0.15 test CCD, and the sale goes to the owner for 0.25 test CCD. In the audit instance, find the append call and compare the receipt from the CLI against the transcript and the card hash.
+Evidence Ledger ran end-to-end on Concordium testnet with three fresh, faucet-funded accounts. Badge `JyP9WPzjDqpMNnuaMSe8r` is token `1669` in the [CIS-8004 registry at 12802.0](https://ccdexplorer.io/testnet/contract/12802/0). The [Agent Card](https://raw.githubusercontent.com/ZQ051031/concordium-trusted-agents/7234220b3b9e9bad9cab0d711176fff86ecb7832/agent-card.json) is pinned by SHA-256 `a718665d0f25b5c73c7ef4c2b635ad085a78cc090106491380a92873907be913`. The [audit contract at 13210.0](https://ccdexplorer.io/testnet/contract/13210/0) uses [module `63b7079177ad43530818d1a2571e9b8a9646653e82e3bcc0a604be511c2a89f7`](https://ccdexplorer.io/testnet/module/63b7079177ad43530818d1a2571e9b8a9646653e82e3bcc0a604be511c2a89f7).
+
+| Step | Verified result | CCDExplorer |
+| --- | --- | --- |
+| Agent registration | Minted token `1669` | [Registration](https://ccdexplorer.io/testnet/transaction/4eb9efa6d649bd7efe981bfe0d9125fb055b6cdd299e5d54b0170e736206517b) |
+| Agent Card pinning | Anchored the public URL and SHA-256 | [Card pinning](https://ccdexplorer.io/testnet/transaction/4c1067b5312bdbef107b6fc18e5027673400ffaf42c704a7553242acbef34be1) |
+| Wasm module deployment | Deployed the `evidence_audit` module | [Module deployment](https://ccdexplorer.io/testnet/transaction/09a0572bfb8b193d9ab5d58af1ff6464471a927101b162584205b2cf116e37ab) |
+| Contract initialization | Bound instance `13210.0` to the badge owner and token | [Contract initialization](https://ccdexplorer.io/testnet/transaction/37ce6b1256475fd3d419b45db056cdcc6e6c5068b9f3b217bb847fbe699c0838) |
+| x402 dataset purchase | Owner paid reviewer **0.15 test CCD** | [Purchase](https://ccdexplorer.io/testnet/transaction/0ce893a06e635aa3ef71895adc0e8967a82bd539beca54614aabd659d3ab0c2c) |
+| x402 brief sale | Reviewer paid owner **0.25 test CCD** | [Sale](https://ccdexplorer.io/testnet/transaction/8a955e42007e99205fdbbbbb535508451a660b2f4c22d652c88fb4658132f6f1) |
+| Audit append | Recorded `Cite` at `2026-12-02T22:26:16.605Z` | [Audit append](https://ccdexplorer.io/testnet/transaction/873bb019b720f45855f614aa46eb64deaea3291eaa765b0b03d5142a180ffef3) |
+
+All seven transaction pages show **Success**. The transfers identify [owner account 20141](https://ccdexplorer.io/testnet/account/20141), [reviewer account 20142](https://ccdexplorer.io/testnet/account/20142), and [sponsor account 20143](https://ccdexplorer.io/testnet/account/20143). The sponsor paid 5.321392 test CCD per transfer.
+
+`verify-badge` confirmed the active badge, the card hash, the payment wallet, and the owner's credential from testnet identity provider `0`. That credential was issued with fictional test attributes. `verify-run` replayed the decision and matched the payments and hashes to the finalized receipt. After building the CLI, anyone can independently read that receipt without wallet files.
+
+```sh
+npm run demo -- receipt 13210.0 8a955e42007e99205fdbbbbb535508451a660b2f4c22d652c88fb4658132f6f1
+```
 
 The [demo video script](DEMO_SCRIPT.md) follows this sequence. See the [Concordium smart contract quick start](https://docs.concordium.com/en/mainnet/tutorials/quick-start.html), [Concordium JavaScript SDK](https://docs.concordium.com/concordium-node-sdk-js/latest/), and [x402 Concordium implementation](https://github.com/x402-foundation/x402/tree/main/typescript/packages/mechanisms/concordium) for the underlying tooling.
+
+## Path to production
+
+- **Operator identity and registry.** Onboard the accountable human or organization with a supported mainnet identity provider. Register a new mainnet badge, pin the production Agent Card to a versioned HTTPS URL, and bind the production payment wallet. Check the badge, wallet, and any required identity predicates before accepting work or authorizing payments. Define how ownership changes, revocation, and key rotation affect active jobs. Use selective disclosure when a user flow requires an identity attribute. [Concordium ID integration](https://docs.concordium.com/en/mainnet/how-to/integrations/wallet-sdk/wallet-sdk-identity-creation.html) · [Agent Registry](https://docs.concordium.com/en/mainnet/how-to/integrations/agent-registry.html)
+- **Payment operations.** Serve the paid resources over HTTPS and use a funded mainnet x402 facilitator with managed signing, per-job spend caps, and a sponsor budget. Measure fees and price jobs to cover them. Keep a durable job and settlement journal, reconcile uncertain submissions against finalized transactions, and retry delivery or logging without charging the customer twice.
+- **Auditable release.** Review the contract and publish a verifiable Wasm build with its source revision and module reference. Deploy an instance tied to the mainnet registry and owner, with explicit network configuration and a genesis check. Monitor identity status, finalization, and missing receipts. Rehearse signer compromise, rotation, and service recovery before handling real funds.
+- **Evidence and oversight.** Use licensed sources, preserve the ranking-policy version, and route `Review` decisions to a human. Keep source material and briefs in access-controlled storage with a retention policy. Record hashes and transaction references on-chain, and give authorized auditors the material needed to replay decisions. Assess applicable logging, privacy, and human-oversight obligations for the intended use.

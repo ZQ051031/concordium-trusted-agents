@@ -1,0 +1,72 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Evidence Ledger",
+  "description": "Purchases a dataset, ranks and deduplicates evidence, and sells a citation brief with an on-chain accountability receipt.",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "Evidence Ledger",
+    "url": "https://github.com/ZQ051031/concordium-trusted-agents"
+  },
+  "documentationUrl": "https://github.com/ZQ051031/concordium-trusted-agents",
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "evidence-brief",
+      "name": "Evidence brief",
+      "description": "Rank and deduplicate source claims, or escalate thin evidence for review.",
+      "tags": [
+        "research",
+        "x402",
+        "audit"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9WPzjDqpMNnuaMSe8r",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4ajmUodY1YHxnq5Zui1FdXdr3WwVG8wcqK43v6s68JZqbZvZS4"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4ajmUodY1YHxnq5Zui1FdXdr3WwVG8wcqK43v6s68JZqbZvZS4",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9WPzjDqpMNnuaMSe8r",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "services": [
+    {
+      "name": "web",
+      "endpoint": "https://github.com/ZQ051031/concordium-trusted-agents"
+    }
+  ],
+  "active": true,
+  "x402Support": true,
+  "registrations": [
+    {
+      "agentId": 1669,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ]
+}
